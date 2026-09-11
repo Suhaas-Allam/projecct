@@ -45,6 +45,9 @@ while True:
 together = zip(task_list, workload_list, sortedDates)
 print("Together: ", list(together))
 
+for workloads, dates in zip(workload_list, date_list):
+    print(f"{workloads} at this {dates} ")
+
 #                                       Things to Add / Fix
 # if the user wants to input their tasks in a list separated by tasks, then take that string and split it into
 # individual tasks and make a list. done
