@@ -28,8 +28,9 @@ while True:
 
 date_list = []
 while True:
+    print()
     dates = input("Please state the tasks' due dates. The task you entered first is the first priority you are going "
-                  "\nto enter first and so on.(please use the 'dd/mm/yyyy' format. please enter and type "
+                  "\nto enter first and so on.(please use the 'mm/dd/yyyy' format. please enter and type "
                   "'done' when finished): ")
     if dates.lower() == 'done':
         break
@@ -45,14 +46,9 @@ while True:
 together = zip(task_list, workload_list, sortedDates)
 print("Together: ", list(together))
 
-for workloads, dates in zip(workload_list, date_list):
-    print(f"{workloads} at this {dates} ")
+for tasks, workloads, dates in zip(task_list, workload_list, date_list):
+    print(f"The task ({tasks.strip()}) has a {workloads.upper()}-level workload that is due on {dates}")
 
 #                                       Things to Add / Fix
-# if the user wants to input their tasks in a list separated by tasks, then take that string and split it into
-# individual tasks and make a list. done
-# fix the 'done' for priorities. done
-# figure out what to do after getting the double list of tasks and priorities (how to sort, if i want to sort by extra
-# things too etc) done
 # try to limit the amount of priorities the user can enter to the number of tasks that the user enters initially.
-# auto sort based on priority and date then give the user a planner and way to solve everything.
+# auto sort based on priority and date then give the user a planner and way to solve everything timely.
