@@ -1,14 +1,45 @@
 import datetime
 
 task_list = []
+print("Enter your tasks: ")
+print("Type 'done' when you are finished.")
+print()
+
 while True:
-    tasks = input("What tasks do you have to complete? (fill this out with a list separated by commas, and please enter "
-                  "and type 'done' when finished): ")
+    tasks = input("What tasks do you have to complete?: ")
     if tasks.lower() == 'done':
         break
-    task_list = tasks.split(",")
-    print("Tasks: ", task_list)
+    task = {
+        "name": tasks.strip(),
+        "priority": "",
+        "due_date": None,
+        "completion_time": 0,
+        "completed": False
+        }
+    task_list.append(task)
     print()
+    print("Tasks:", [task["name"] for task in task_list])
+    print()
+
+    for task in task_list:
+        priority = input(
+            "What is the priority of '" + task["name"] +
+         "'? Enter High, Medium, or Low: "
+       ).lower()
+
+        if priority == "high" or priority == "h":
+            task["priority"] = "HIGH"
+            break
+        elif priority == "medium" or priority == "m":
+            task["priority"] = "MEDIUM"
+            break
+        elif priority == "low" or priority == "l":
+            task["priority"] = "LOW"
+            break
+        else:
+            print("Please enter either 'High', 'Medium', or 'Low'.")
+    print()
+
 
 workload_list = []
 while True:
