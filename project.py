@@ -15,7 +15,7 @@ while True:
         "due_date": None,
         "completion_time": 0,
         "completed": False
-        }
+    }
     task_list.append(task)
     print()
     print("Tasks:", [task["name"] for task in task_list])
@@ -23,9 +23,7 @@ while True:
 
     for task in task_list:
         priority = input(
-            "What is the priority of '" + task["name"] +
-         "'? Enter High, Medium, or Low: "
-       ).lower()
+            "What is the priority of '" + task["name"] + "'? Enter High, Medium, or Low: ").lower()
 
         if priority == "high" or priority == "h":
             task["priority"] = "HIGH"
@@ -40,22 +38,47 @@ while True:
             print("Please enter either 'High', 'Medium', or 'Low'.")
     print()
 
+for task in task_list:
+    while True:
+        date_input = input("What is the due date for '" + task["name"] + "'? Use mm/dd/yyyy: ")
+        try:
+            task["due_date"] = datetime.datetime.strptime(date_input, "%m/%d/%Y")
+            break
+        except ValueError:
+            print("Please enter the date in mm/dd/yyyy format.")
 
-workload_list = []
-while True:
-    workloads = input("Please state the tasks' priority level of 'High', 'Medium', or 'Low'. "
-                      "The task you entered first is the first workload level you are going \nto enter first and so on. "
-                      "(acceptable inputs include 'high' or 'h', etc. please enter and type 'done' when finished): "
-                      "")
-    if workloads.lower() == 'done':
-        break
-    elif workloads.lower() == "high" or "medium" or "low" or "h"or "m" or "l":
-        workload_list.append(workloads.upper())
-    else:
-        print("Please enter a correct priority level!")
-        print()
-    print("Workloads: ", workload_list)
+    while True:
+        try:
+            completion_time = float(input("How many hours do you estimate '" + task["name"] + "' will take? "))
+
+            if completion_time > 0:
+                task["completion_time"] = completion_time
+                break
+            else:
+                print("Please enter a number greater than 0.")
+
+        except ValueError:
+            print("Please enter a number.")
+
     print()
+print("----- YOUR TASKS -----")
+for task in task_list:
+    print()
+    print("Task:", task["name"])
+    print("Priority:", task["priority"])
+    print("Due Date:", task["due_date"].strftime("%m/%d/%Y"))
+    print("Estimated Time:", task["completion_time"], "hours")
+    print("Completed:", task["completed"])
+
+print()
+
+priority_order = {
+    "HIGH": 1,
+    "MEDIUM": 2,
+    "LOW": 3
+}
+
+task_list.sort(key=lambda task: (priority_order[task["priority"]],task["due_date"]))
 
 date_list = []
 while True:
@@ -67,7 +90,7 @@ while True:
         break
     else:
         date_list.append(dates)
-# Source - https://stackoverflow.com/a/73140160
+    # Source - https://stackoverflow.com/a/73140160
     sortedDates = sorted([datetime.datetime.strptime(item, '%m/%d/%Y') for item in date_list])
     [item.strftime('%m/%d/%Y') for item in sortedDates]
 
