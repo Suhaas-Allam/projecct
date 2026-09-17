@@ -80,29 +80,62 @@ priority_order = {
 
 task_list.sort(key=lambda task: (priority_order[task["priority"]],task["due_date"]))
 
-date_list = []
+#planner here
+
 while True:
-    print()
-    dates = input("Please state the tasks' due dates. The task you entered first is the first priority you are going "
-                  "\nto enter first and so on.(please use the 'mm/dd/yyyy' format. please enter and type "
-                  "'done' when finished): ")
-    if dates.lower() == 'done':
-        break
-    else:
-        date_list.append(dates)
-    # Source - https://stackoverflow.com/a/73140160
-    sortedDates = sorted([datetime.datetime.strptime(item, '%m/%d/%Y') for item in date_list])
-    [item.strftime('%m/%d/%Y') for item in sortedDates]
+    print("----- TASK MENU -----")
+    print("1. View tasks")
+    print("2. Mark a task as completed")
+    print("3. Edit a task")
+    print("4. Delete a task")
+    print("5. Exit")
 
-    print("Dates: ", sortedDates)
-    print()
+    choice = input("Choose an option: ")
 
-together = zip(task_list, workload_list, sortedDates)
-print("Together: ", list(together))
+    if choice == "1":
+        print()
+        print("----- CURRENT TASKS -----")
 
-for tasks, workloads, dates in zip(task_list, workload_list, date_list):
-    print(f"The task ({tasks.strip()}) has a {workloads.upper()}-level workload that is due on {dates}")
+        for number, task in enumerate(task_list, 1):
+            status = "Completed" if task["completed"] else "Not Completed"
 
-#                                       Things to Add / Fix
-# try to limit the amount of priorities the user can enter to the number of tasks that the user enters initially.
-# auto sort based on priority and date then give the user a planner and way to solve everything timely.
+            print(
+                number,
+                ".",
+                task["name"],
+                "|",
+                task["priority"],
+                "| Due:",
+                task["due_date"].strftime("%m/%d/%Y"),
+                "|",
+                task["completion_time"],
+                "hours |",
+                status
+            )
+
+        print()
+
+    elif choice == "2":
+        print()
+        for number, task in enumerate(task_list, 1):
+            print(number, ".", task["name"])
+
+        try:
+            number = int(input("Which task did you complete? "))
+
+            if 1 <= number <= len(task_list):
+                task_list[number - 1]["completed"] = True
+                print("Task marked as completed!")
+            else:
+                print("Please enter a valid task number.")
+
+        except ValueError:
+            print("Please enter a number.")
+
+        print()
+
+    elif choice == "3":
+        print()
+        for number, task in enumerate (task_list, 1):
+            print(number, ".", task["name"])
+            
