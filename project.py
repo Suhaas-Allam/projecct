@@ -1,4 +1,5 @@
 import datetime
+import json
 
 task_list = []
 print("Enter your tasks: ")
@@ -16,15 +17,14 @@ while True:
         "completion_time": 0,
         "completed": False
     }
+    storage = json.dumps(task)
     task_list.append(task)
     print()
     print("Tasks:", [task["name"] for task in task_list])
     print()
 
     for task in task_list:
-        priority = input(
-            "What is the priority of '" + task["name"] + "'? Enter High, Medium, or Low: ").lower()
-
+        priority = input("What is the priority of '" + task["name"] + "'? Enter High, Medium, or Low: ").lower()
         if priority == "high" or priority == "h":
             task["priority"] = "HIGH"
             break
@@ -138,4 +138,13 @@ while True:
         print()
         for number, task in enumerate (task_list, 1):
             print(number, ".", task["name"])
-            
+
+        try:
+            number = int(input("Which task would you like to edit?: "))
+            if 1 <= number <= len(task_list):
+                task = task_list[number - 1]
+
+                new_name = input("Enter the new task name, or press Enter to keep it: ")
+                if new_name != "":
+                    task["name"] = new_name
+                new_priority = input()
