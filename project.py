@@ -78,7 +78,7 @@ priority_order = {
     "LOW": 3
 }
 
-task_list.sort(key=lambda task: (priority_order[task["priority"]],task["due_date"]))
+task_list.sort(key=lambda task: (priority_order[task["priority"]], -task["due_date"].timestamp()))
 
 #planner here
 
@@ -144,7 +144,67 @@ while True:
             if 1 <= number <= len(task_list):
                 task = task_list[number - 1]
 
-                new_name = input("Enter the new task name, or press Enter to keep it: ")
+                new_name = input("Enter the new task name or press Enter to keep it: ")
                 if new_name != "":
                     task["name"] = new_name
-                new_priority = input()
+
+                new_priority = input("Enter the new priority (High, Medium, or Low) or press Enter to keep it: ").lower()
+
+                if new_priority == "high" or new_priority == "h":
+                    task["priority"] = "HIGH"
+                elif new_priority == "medium" or new_priority == "m":
+                    task["priority"] = "MEDIUM"
+                elif new_priority == "low" or new_priority == "l":
+                    task["priority"] = "LOW"
+                new_date = input("Enter the new due date (mm/dd/yyyy) or press Enter to keep it: ")
+
+                if new_date != "":
+                    try:
+                        task["due_date"] = datetime.datetime.striptime(new_date, "%m/%d/%Y")
+                    except ValueError:
+                        print("Invalid date. The old data was kept. Please enter a valid date in the mm/dd/yyyy format.")
+
+                new_time = input( "Enter the new estimated completion time, or press Enter to keep it: ")
+
+                if new_time != "":
+                    try:
+                        task["completion_time"] = float(new_time)
+                    except ValueError:
+                        print("Invalid time. The old time was kept.")
+
+                print("Task updated!")
+            else:
+                print("Please enter a valid task number.")
+
+        except ValueError:
+            print("Please enter a number.")
+
+        print()
+
+    elif choice == "4":
+        print()
+
+        for number, task in enumerate(task_list, 1):
+            print(number, ".", task["name"])
+
+        try:
+            number = int(input("Which task would you like to delete? "))
+
+            if 1 <= number <= len(task_list):
+                deleted_task = task_list.pop(number - 1)
+                print("'" + deleted_task["name"] + "' was deleted.")
+            else:
+                print("Please enter a valid task number.")
+
+        except ValueError:
+            print("Please enter a number.")
+
+        print()
+
+    elif choice == "5":
+        print("Goodbye!")
+        break
+
+    else:
+        print("Please choose an option from 1 to 5.")
+        print()
