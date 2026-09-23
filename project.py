@@ -1,14 +1,31 @@
 import datetime
 import json
 
+priority_order = {
+    "HIGH": 1,
+    "MEDIUM": 2,
+    "LOW": 3
+}
+
+def is_overdue(task):
+    if task["completed"]:
+        return False
+
+    today = datetime.datetime.now()
+    return task["due_date"] < today
+
+def sort_tasks():
+    task_list.sort(key=lambda task: (task["completed"],0 if is_overdue(task) else 1,priority_order[task["priority"]],task["due_date"]))
+
 task_list = []
-print("Enter your tasks: ")
+print("Enter your tasks (One at a time): ")
 print("Type 'done' when you are finished.")
 print()
 
 while True:
-    tasks = input("What tasks do you have to complete?: ")
+    tasks = input("What task do you have to complete?: ")
     if tasks.lower() == 'done':
+        print()
         break
     task = {
         "name": tasks.strip(),
@@ -23,8 +40,8 @@ while True:
     print("Tasks:", [task["name"] for task in task_list])
     print()
 
-    for task in task_list:
-        priority = input("What is the priority of '" + task["name"] + "'? Enter High, Medium, or Low: ").lower()
+    while True:
+        priority = input("What is the priority of " + task["name"] + "? Enter High, Medium, or Low: ").lower()
         if priority == "high" or priority == "h":
             task["priority"] = "HIGH"
             break
@@ -50,17 +67,16 @@ for task in task_list:
     while True:
         try:
             completion_time = float(input("How many hours do you estimate '" + task["name"] + "' will take? "))
-
             if completion_time > 0:
                 task["completion_time"] = completion_time
                 break
             else:
                 print("Please enter a number greater than 0.")
-
         except ValueError:
             print("Please enter a number.")
-
     print()
+sort_tasks()
+
 print("----- YOUR TASKS -----")
 for task in task_list:
     print()
@@ -68,7 +84,13 @@ for task in task_list:
     print("Priority:", task["priority"])
     print("Due Date:", task["due_date"].strftime("%m/%d/%Y"))
     print("Estimated Time:", task["completion_time"], "hours")
-    print("Completed:", task["completed"])
+
+    if is_overdue(task):
+        print("Status: OVERDUE")
+    elif task["completed"]:
+        print("Status: COMPLETED")
+    else:
+        print("Status: NOT COMPLETED")
 
 print()
 
@@ -95,23 +117,11 @@ while True:
     if choice == "1":
         print()
         print("----- CURRENT TASKS -----")
-
+        sort_tasks()
         for number, task in enumerate(task_list, 1):
             status = "Completed" if task["completed"] else "Not Completed"
 
-            print(
-                number,
-                ".",
-                task["name"],
-                "|",
-                task["priority"],
-                "| Due:",
-                task["due_date"].strftime("%m/%d/%Y"),
-                "|",
-                task["completion_time"],
-                "hours |",
-                status
-            )
+            print(number,".",task["name"],"|",task["priority"],"| Due:",task["due_date"].strftime("%m/%d/%Y"),"|",task["completion_time"],"hours |",status)
 
         print()
 
@@ -121,10 +131,11 @@ while True:
             print(number, ".", task["name"])
 
         try:
-            number = int(input("Which task did you complete? "))
+            number = int(input("Which task did you complete? (Please enter the  number that corresponds to the task.)"))
 
             if 1 <= number <= len(task_list):
                 task_list[number - 1]["completed"] = True
+                sort_tasks()
                 print("Task marked as completed!")
             else:
                 print("Please enter a valid task number.")
@@ -140,7 +151,7 @@ while True:
             print(number, ".", task["name"])
 
         try:
-            number = int(input("Which task would you like to edit?: "))
+            number = int(input("Which task would you like to edit? (Please enter the  number that corresponds to the task.): "))
             if 1 <= number <= len(task_list):
                 task = task_list[number - 1]
 
@@ -160,7 +171,7 @@ while True:
 
                 if new_date != "":
                     try:
-                        task["due_date"] = datetime.datetime.striptime(new_date, "%m/%d/%Y")
+                        task["due_date"] = datetime.datetime.strptime(new_date, "%m/%d/%Y")
                     except ValueError:
                         print("Invalid date. The old data was kept. Please enter a valid date in the mm/dd/yyyy format.")
 
@@ -171,7 +182,7 @@ while True:
                         task["completion_time"] = float(new_time)
                     except ValueError:
                         print("Invalid time. The old time was kept.")
-
+                sort_tasks()
                 print("Task updated!")
             else:
                 print("Please enter a valid task number.")
@@ -188,7 +199,7 @@ while True:
             print(number, ".", task["name"])
 
         try:
-            number = int(input("Which task would you like to delete? "))
+            number = int(input("Which task would you like to delete? (Please enter the  number that corresponds to the task.)"))
 
             if 1 <= number <= len(task_list):
                 deleted_task = task_list.pop(number - 1)
