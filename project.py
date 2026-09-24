@@ -102,8 +102,6 @@ priority_order = {
 
 task_list.sort(key=lambda task: (priority_order[task["priority"]], -task["due_date"].timestamp()))
 
-#planner here
-
 while True:
     print("----- TASK MENU -----")
     print("1. View tasks")
@@ -219,3 +217,47 @@ while True:
     else:
         print("Please choose an option from 1 to 5.")
         print()
+
+#import JSON
+#data_to_save = {"username": "Alex", "high_score": 2500, "inventory": ["sword", "shield"]}
+# Saving the data
+    #with open("save_data.json", "w") as file:
+#json.dump(data_to_save, file)
+# Reading it back next time the program runs
+    #try:
+        #with open("save_data.json", "r") as file:
+        #loaded_data = json.load(file)
+#print(loaded_data["username"])  # Outputs: Alex
+    #except FileNotFoundError:
+#print("No save file found. Starting fresh!")
+
+# Writing to a text file
+    #with open("log.txt", "w", encoding="utf-8") as file:
+    #file.write("User logged in at 10:00 AM\n")
+#file.write("Session completed successfully.\n")
+
+# Reading it back
+    #with open("log.txt", "r", encoding="utf-8") as file:
+    #content = file.read()
+#print(content)
+
+
+#####3. The Automatic Way: Saving Safely on Sudden Exit (atexit)
+#import atexit
+#import JSON
+
+#app_data = {"score": 0}
+
+#def save_on_close():
+    #with open("autosave.json", "w") as file:
+        #json.dump(app_data, file)
+    #print("Data safely autosaved before closing!")
+
+# Register the exit handler
+#atexit.register(save_on_close)
+
+# Simulate your program running
+#app_data["score"] = 500
+#print("Program is running... closing now.")
+# As the script ends here, save_on_close() is automatically called
+
