@@ -17,9 +17,23 @@ def is_overdue(task):
 def sort_tasks():
     task_list.sort(key=lambda task: (task["completed"],0 if is_overdue(task) else 1,priority_order[task["priority"]],task["due_date"]))
 
+def save_tasks():
+    with open("tasks.json", "w") as file:
+        json.dump(task_list, file, default = str, indent = 4)
+
+def load_tasks():
+    global task_list
+    try:
+        with open("tasks.json", "r") as file:
+            task_list = json.load(file)
+        for task in task_list:
+            task["due_date"] = datetime.datetime.strptime(task["due_date"], "%Y-%m-%d %H:%M:%S")
+    except FileNotFoundError:
+        task_list = []
+
 task_list = []
-print("Enter your tasks (One at a time): ")
-print("Type 'done' when you are finished.")
+load_tasks()
+print("Enter your tasks (One at a time). Please type 'done' when you are finished.")
 print()
 
 while True:
@@ -83,7 +97,7 @@ for task in task_list:
     print("Task:", task["name"])
     print("Priority:", task["priority"])
     print("Due Date:", task["due_date"].strftime("%m/%d/%Y"))
-    print("Estimated Time:", task["completion_time"], "hours")
+    print("Estimated Time:", task["completion_time"], "hour(s)")
 
     if is_overdue(task):
         print("Status: OVERDUE")
@@ -108,7 +122,8 @@ while True:
     print("2. Mark a task as completed")
     print("3. Edit a task")
     print("4. Delete a task")
-    print("5. Exit")
+    print("5. Save Tasks")
+    print("6. Exit")
 
     choice = input("Choose an option: ")
 
@@ -119,14 +134,14 @@ while True:
         for number, task in enumerate(task_list, 1):
             status = "Completed" if task["completed"] else "Not Completed"
 
-            print(number,".",task["name"],"|",task["priority"],"| Due:",task["due_date"].strftime("%m/%d/%Y"),"|",task["completion_time"],"hours |",status)
+            print(number,"|",task["name"],"|",task["priority"],"| Due:",task["due_date"].strftime("%m/%d/%Y"),"|",task["completion_time"],"hours |",status)
 
         print()
 
     elif choice == "2":
         print()
         for number, task in enumerate(task_list, 1):
-            print(number, ".", task["name"])
+            print(number, "|", task["name"])
 
         try:
             number = int(input("Which task did you complete? (Please enter the  number that corresponds to the task.)"))
@@ -146,7 +161,7 @@ while True:
     elif choice == "3":
         print()
         for number, task in enumerate (task_list, 1):
-            print(number, ".", task["name"])
+            print(number, "|", task["name"])
 
         try:
             number = int(input("Which task would you like to edit? (Please enter the  number that corresponds to the task.): "))
@@ -173,7 +188,7 @@ while True:
                     except ValueError:
                         print("Invalid date. The old data was kept. Please enter a valid date in the mm/dd/yyyy format.")
 
-                new_time = input( "Enter the new estimated completion time, or press Enter to keep it: ")
+                new_time = input("Enter the new estimated completion time, or press Enter to keep it: ")
 
                 if new_time != "":
                     try:
@@ -194,7 +209,7 @@ while True:
         print()
 
         for number, task in enumerate(task_list, 1):
-            print(number, ".", task["name"])
+            print(number, "|", task["name"])
 
         try:
             number = int(input("Which task would you like to delete? (Please enter the  number that corresponds to the task.)"))
@@ -217,13 +232,3 @@ while True:
     else:
         print("Please choose an option from 1 to 5.")
         print()
-
-data_to_save = task_list
-with open("save_data.json", "w") as file:
-    json.dump(data_to_save, file)
-try:
-    with open("save_data.json", "r") as file:
-        loaded_data = json.load(file)
-        print(loaded_data)
-except FileNotFoundError:
-        print("No save file found. Starting fresh!")
