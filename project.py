@@ -33,7 +33,7 @@ def load_tasks():
 
 task_list = []
 load_tasks()
-print("Enter your tasks (One at a time). Please type 'done' when you are finished.")
+print("Enter your tasks (One at a time). Please type 'done' when you are finished. If you had any tasks\nnot deleted from your previous session, they will remain.")
 print()
 
 while True:
@@ -144,7 +144,7 @@ while True:
             print(number, "|", task["name"])
 
         try:
-            number = int(input("Which task did you complete? (Please enter the  number that corresponds to the task.)"))
+            number = int(input("Which task did you complete? (Please enter the number that corresponds to the task.)"))
 
             if 1 <= number <= len(task_list):
                 task_list[number - 1]["completed"] = True
@@ -231,11 +231,11 @@ while True:
         print()
         print("Tasks saved successfully!")
         print()
-    
+
     elif choice == "6":
         print("Goodbye!")
         break
-        
+
     else:
         print("Please choose an option from 1 to 5.")
         print()
