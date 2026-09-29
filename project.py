@@ -149,6 +149,7 @@ while True:
             if 1 <= number <= len(task_list):
                 task_list[number - 1]["completed"] = True
                 sort_tasks()
+                save_tasks()
                 print("Task marked as completed!")
             else:
                 print("Please enter a valid task number.")
@@ -196,6 +197,7 @@ while True:
                     except ValueError:
                         print("Invalid time. The old time was kept.")
                 sort_tasks()
+                save_tasks()
                 print("Task updated!")
             else:
                 print("Please enter a valid task number.")
@@ -216,19 +218,24 @@ while True:
 
             if 1 <= number <= len(task_list):
                 deleted_task = task_list.pop(number - 1)
+                save_tasks()
                 print("'" + deleted_task["name"] + "' was deleted.")
             else:
                 print("Please enter a valid task number.")
 
         except ValueError:
             print("Please enter a number.")
-
         print()
-
     elif choice == "5":
+        save_tasks()
+        print()
+        print("Tasks saved successfully!")
+        print()
+    
+    elif choice == "6":
         print("Goodbye!")
         break
-
+        
     else:
         print("Please choose an option from 1 to 5.")
         print()
