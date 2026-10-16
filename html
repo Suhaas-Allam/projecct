@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Task Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>My Task Planner</h1>
+    <p>Organize your tasks and manage your time.</p>
+</header>
+
+<main>
+
+    <section class="add-task">
+        <h2>Add New Task</h2>
+
+        <form action="/" method="POST">
+
+            <label for="task_name">Task Name</label>
+            <input type="text" id="task_name" name="task_name"
+                   placeholder="Enter your task" required>
+
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority" required>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+            </select>
+
+            <label for="due_date">Due Date</label>
+            <input type="date" id="due_date" name="due_date" required>
+
+            <label for="estimated_time">Estimated Time (minutes)</label>
+            <input type="number" id="estimated_time"
+                   name="estimated_time" min="1"
+                   placeholder="Enter minutes" required>
+
+            <button type="submit">Add Task</button>
+
+        </form>
+    </section>
+
+    <section class="task-section">
+        <h2>Upcoming Tasks</h2>
+
+        <div class="task-list">
+            <p>No upcoming tasks yet.</p>
+        </div>
+    </section>
+
+    <section class="task-section">
+        <h2>Overdue Tasks</h2>
+
+        <div class="task-list">
+            <p>No overdue tasks yet.</p>
+        </div>
+    </section>
+
+    <section class="task-section">
+        <h2>Completed Tasks</h2>
+
+        <div class="task-list">
+            <p>No completed tasks yet.</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>My Task Planner Project</p>
+</footer>
+
+</body>
+</html>
