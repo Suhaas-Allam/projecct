@@ -13,7 +13,6 @@ priority_order = {
 
 task_list = []
 
-
 def load_tasks():
     global task_list
 
@@ -56,7 +55,7 @@ def sort_tasks():
     )
 
 
-@app.route("/")
+@app.route('/')
 def home():
     sort_tasks()
 
@@ -181,4 +180,4 @@ def edit_task(task_index):
 
 if __name__ == "__main__":
     load_tasks()
-    app.run(debug=True)
+    app.run(host = '0.0.0.0', debug=True)
