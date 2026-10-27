@@ -6,76 +6,72 @@
     <title>My Task Planner</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
+<div class="container">
 
-<header>
-    <h1>My Task Planner</h1>
-    <p>Organize your tasks and manage your time.</p>
-</header>
-
-<main>
+    <header>
+        <h1>My Task Planner</h1>
+        <p>Organize your tasks by priority and due date.</p>
+    </header>
 
     <section class="add-task">
         <h2>Add New Task</h2>
-        <form action="{{ url_for('edit_task', task_index=task.index) }}" method="POST">
-        <form action="{{ url_for('delete_task', task_index=task.index) }}" method="POST">
-        <form action="{{ url_for('complete_task', task_index=task.index) }}" method="POST">
         <form action="{{ url_for('add_task') }}" method="POST">
 
-            <label for="task_name">Task Name</label>
-            <input type="text" id="task_name" name="task_name"
+            <label for="name">Task Name</label>
+            <input type="text" id="name" name="name"
                    placeholder="Enter your task" required>
 
             <label for="priority">Priority</label>
             <select id="priority" name="priority" required>
                 <option value="HIGH">High</option>
-                <option value="MEDIUM">Medium</option>
+                <option value="MEDIUM" selected>Medium</option>
                 <option value="LOW">Low</option>
             </select>
 
             <label for="due_date">Due Date</label>
             <input type="date" id="due_date" name="due_date" required>
 
-            <label for="estimated_time">Estimated Time (minutes)</label>
-            <input type="number" id="estimated_time"
-                   name="estimated_time" min="1"
-                   placeholder="Enter minutes" required>
+            <label for="completion_time">Estimated Time (hours)</label>
+            <input type="number" id="completion_time"
+                   name="completion_time" min="0.1"
+                   step="any" placeholder="Example: 1.5" required>
 
             <button type="submit">Add Task</button>
 
         </form>
     </section>
 
-    <section class="task-section">
+    <section class="tasks upcoming">
         <h2>Upcoming Tasks</h2>
 
-        <div class="task-list">
-            <p>No upcoming tasks yet.</p>
-        </div>
-    </section>
+        {% if upcoming_tasks %}
+        {% for task in upcoming_tasks %}
 
-    <section class="task-section">
-        <h2>Overdue Tasks</h2>
+        <div class="task-card">
+            <h3>{{ task.name }}</h3>
 
-        <div class="task-list">
-            <p>No overdue tasks yet.</p>
-        </div>
-    </section>
+            <p><strong>Priority:</strong> {{ task.priority }}</p>
+            <p>
+                <strong>Due Date:</strong>
+                {{ task.due_date.strftime("%m/%d/%Y") }}
+            </p>
+            <p>
+                <strong>Estimated Time:</strong>
+                {{ task.completion_time }} hours
+            </p>
 
-    <section class="task-section">
-        <h2>Completed Tasks</h2>
-
-        <div class="task-list">
-            <p>No completed tasks yet.</p>
-        </div>
-    </section>
-
-</main>
-
-<footer>
-    <p>My Task Planner Project</p>
-</footer>
-
-</body>
-</html>
+            <div class="actions">
+                <form action="{{ url_for('complete_task', task_index=task.index) }}"
+                      method="POST">
+                    <button type="submit" class="complete-button">
+                        Mark Completed
+                    </button>
+                </form>
+                <form action="{{ url_for('delete_task', task_index=task.index) }}"
+                      method="POST">
+                    <button type="submit" class="delete-button">
+                        Delete
+                    </button>
+                </form>
+            </div>
