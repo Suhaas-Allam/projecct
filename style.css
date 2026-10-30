@@ -1,6 +1,9 @@
+
+
 * {
     box-sizing: border-box;
 }
+
 
 body {
     margin: 0;
@@ -29,6 +32,178 @@ header h1 {
     color: #263b63;
 }
 
+
 header p {
     color: #667085;
+}
+
+
+.add-task,
+.tasks {
+    background-color: white;
+    padding: 24px;
+    margin-bottom: 24px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+
+h2 {
+    margin-top: 0;
+    color: #263b63;
+}
+
+
+label {
+    display: block;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+
+input,
+select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccd2dc;
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: white;
+}
+
+
+input:focus,
+select:focus {
+    outline: 2px solid #9ab8ed;
+    border-color: #547fc1;
+}
+
+
+button {
+    padding: 10px 15px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 6px;
+    background-color: #315da8;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+
+button:hover {
+    opacity: 0.85;
+}
+
+
+.add-task button {
+    width: 100%;
+    margin-top: 22px;
+}
+
+
+.tasks {
+    border-top: 5px solid #547fc1;
+}
+
+
+.overdue {
+    border-top-color: #d94b4b;
+}
+
+
+.completed {
+    border-top-color: #36956b;
+}
+
+
+.task-card {
+    padding: 18px;
+    margin-top: 16px;
+    border: 1px solid #e0e4eb;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+
+
+.task-card h3 {
+    margin-top: 0;
+    color: #263b63;
+}
+
+
+.task-card p {
+    line-height: 1.5;
+}
+
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+.actions form {
+    margin: 0;
+}
+
+
+.actions button {
+    margin-top: 8px;
+}
+
+
+.complete-button {
+    background-color: #278357;
+}
+
+
+.delete-button {
+    background-color: #c63e45;
+}
+
+
+details {
+    margin-top: 16px;
+}
+
+
+summary {
+    color: #315da8;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+
+.edit-form {
+    margin-top: 12px;
+    padding: 15px;
+    background-color: #f7f8fb;
+    border-radius: 8px;
+}
+
+
+.edit-form button {
+    width: 100%;
+}
+
+
+.empty-message {
+    color: #667085;
+    font-style: italic;
+}
+
+
+@media (max-width: 600px) {
+    body {
+        padding: 15px 10px;
+    }
+
+
+    .add-task,
+    .tasks {
+        padding: 17px;
+    }
 }
