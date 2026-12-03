@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ "Register" if mode == "register" else "Login" }} | My Task Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-container">
+
+  <div class="auth-card">
+
+    <h1>My Task Planner</h1>
+
+    <p>
+      {{ "Create an account to organize your tasks." if mode == "register"
+      else "Log in to access your tasks." }}
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-area">
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username"
+             minlength="3" maxlength="50" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password"
+             minlength="8" required>
+
+      <button type="submit">
+        {{ "Create Account" if mode == "register" else "Login" }}
+      </button>
+
+    </form>
+
+    {% if mode == "register" %}
+    <p class="auth-link">
+      Already have an account?
+      <a href="{{ url_for('login') }}">Login here</a>
+    </p>
+    {% else %}
+    <p class="auth-link">
+      Don't have an account?
+      <a href="{{ url_for('register') }}">Create one here</a>
+    </p>
+    {% endif %}
+
+  </div>
+
+</div>
+
+</body>
+</html>
