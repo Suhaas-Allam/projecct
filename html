@@ -1,152 +1,416 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Task Planner</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+    </script>
 </head>
+
 <body>
+
+{% macro task_card(task, status) %}
+<article class="task-card priority-{{ task.priority|lower }}">
+
+    <div class="task-top">
+        <h3>{{ task.name }}</h3>
+        <span class="pill pill-{{ task.priority|lower }}">
+            {{ task.priority|capitalize }}
+        </span>
+    </div>
+
+    <div class="meta">
+        <span class="due due-{{ task.due_class }}">
+            {{ task.due_label }}
+        </span>
+        <span>Due {{ task.due_date.strftime("%b %d, %Y") }}</span>
+        <span>{{ "%g"|format(task.completion_time) }} hr estimated</span>
+        <span>{{ "Important" if task.important else "Not Important" }}</span>
+    </div>
+
+    <div class="actions">
+
+        {% if status == "completed" %}
+        <form action="{{ url_for('reopen_task', task_id=task.id) }}" method="POST">
+            <button type="submit" class="secondary-button">Reopen</button>
+        </form>
+        {% else %}
+        <form action="{{ url_for('complete_task', task_id=task.id) }}" method="POST">
+            <button type="submit" class="complete-button">Mark Completed</button>
+        </form>
+        {% endif %}
+
+        <form action="{{ url_for('delete_task', task_id=task.id) }}"
+              method="POST"
+              onsubmit="return confirm('Delete this task?');">
+            <button type="submit" class="delete-button">Delete</button>
+        </form>
+
+    </div>
+
+    {% if status != "completed" %}
+    <details>
+        <summary>Edit Task</summary>
+
+        <form action="{{ url_for('edit_task', task_id=task.id) }}"
+              method="POST" class="edit-form">
+
+            <label>Task Name
+                <input type="text" name="name" value="{{ task.name }}"
+                       maxlength="{{ max_name_length }}" required>
+            </label>
+
+            <label>Priority
+                <select name="priority" required>
+                    <option value="HIGH" {% if task.priority == "HIGH" %}selected{% endif %}>High</option>
+                    <option value="MEDIUM" {% if task.priority == "MEDIUM" %}selected{% endif %}>Medium</option>
+                    <option value="LOW" {% if task.priority == "LOW" %}selected{% endif %}>Low</option>
+                </select>
+            </label>
+
+            <label>Importance
+                <select name="important" required>
+                    <option value="yes" {% if task.important %}selected{% endif %}>Important</option>
+                    <option value="no" {% if not task.important %}selected{% endif %}>Not Important</option>
+                </select>
+            </label>
+
+            <label>Due Date
+                <input type="date" name="due_date"
+                       value="{{ task.due_date.strftime('%Y-%m-%d') }}" required>
+            </label>
+
+            <label>Estimated Time (hours)
+                <input type="number" name="completion_time"
+                       min="0.1" max="1000" step="any"
+                       value="{{ '%g'|format(task.completion_time) }}" required>
+            </label>
+
+            <button type="submit">Save Changes</button>
+
+        </form>
+    </details>
+    {% endif %}
+
+</article>
+{% endmacro %}
+
+
 <div class="container">
 
     <header>
-        <h1>My Task Planner</h1>
-        <p>Organize your tasks by priority and due date.</p>
-    </header>
 
-    <section class="add-task">
-        <h2>Add New Task</h2>
-        <form action="{{ url_for('add_task') }}" method="POST">
+        <div class="header-controls">
 
-            <label for="name">Task Name</label>
-            <input type="text" id="name" name="name"
-                   placeholder="Enter your task" required>
+            <button type="button" class="theme-button"
+                    onclick="toggleTheme()" id="themeButton">
+                <span id="themeIcon">☀️</span>
+                <span id="themeText">Light Mode</span>
+            </button>
 
-            <label for="priority">Priority</label>
-            <select id="priority" name="priority" required>
-                <option value="HIGH">High</option>
-                <option value="MEDIUM" selected>Medium</option>
-                <option value="LOW">Low</option>
-            </select>
+            <div class="account-info">
+                <span>Welcome, {{ username }}!</span>
 
-            <label for="due_date">Due Date</label>
-            <input type="date" id="due_date" name="due_date" required>
-
-            <label for="completion_time">Estimated Time (hours)</label>
-            <input type="number" id="completion_time"
-                   name="completion_time" min="0.1"
-                   step="any" placeholder="Example: 1.5" required>
-
-            <button type="submit">Add Task</button>
-
-        </form>
-    </section>
-
-    <section class="tasks upcoming">
-        <h2>Upcoming Tasks</h2>
-
-        {% if upcoming_tasks %}
-        {% for task in upcoming_tasks %}
-
-        <div class="task-card">
-            <h3>{{ task.name }}</h3>
-
-            <p><strong>Priority:</strong> {{ task.priority }}</p>
-            <p>
-                <strong>Due Date:</strong>
-                {{ task.due_date.strftime("%m/%d/%Y") }}
-            </p>
-            <p>
-                <strong>Estimated Time:</strong>
-                {{ task.completion_time }} hours
-            </p>
-
-            <div class="actions">
-                <form action="{{ url_for('completetask', taskindex=task.index) }}"
-                      method="POST">
-                    <button type="submit" class="complete-button">
-                        Mark Completed
-                    </button>
-                </form>
-
-                <form action="{{ url_for('delete_task', task_index=task.index) }}"
-                      method="POST">
-                    <button type="submit" class="delete-button">
-                        Delete
-                    </button>
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <button type="submit" class="logout-button">Logout</button>
                 </form>
             </div>
 
-            <details>
-                <summary>Edit Task</summary>
-                <form action="{{ url_for('edittask', taskindex=task.index) }}"
-                      method="POST" class="edit-form">
-
-                    <label>Task Name</label>
-                    <input type="text" name="name"
-                           value="{{ task.name }}" required>
-                    <label>Priority</label>
-                    <select name="priority" required>
-                        <option value="HIGH" {% if task.priority == "HIGH" %}selected{% endif %}> High
-                        </option>
-                        <option value="MEDIUM"
-                                {% if task.priority == "MEDIUM" %}selected{% endif %}> Medium
-                        </option>
-                        <option value="LOW"
-                                {% if task.priority == "LOW" %}selected{% endif %}> Low
-                        </option>
-                    </select>
-
-                    <label>Due Date</label>
-                    <input type="date" name="due_date"
-                           value="{{ task.due_date.strftime('%Y-%m-%d') }}"
-                           required>
-
-                    <label>Estimated Time (hours)</label>
-                    <input type="number" name="completion_time"
-                           min="0.1" step="any"
-                           value="{{ task.completiontime }}" required>
-                    <button type="submit">Save Changes</button>
-                </form>
-            </details>
         </div>
 
-        {% endfor %}
-        {% else %}
-        <p class="empty-message">No overdue tasks.</p>
-        {% endif %}
+        <h1>My Task Planner</h1>
+        <p>Organize your tasks using the Eisenhower Matrix.</p>
+
+    </header>
+
+
+    <section class="stats" aria-label="Summary">
+
+        <div class="stat">
+            <span class="stat-number">{{ stats.total }}</span>
+            <span class="stat-label">Total Tasks</span>
+        </div>
+
+        <div class="stat stat-danger">
+            <span class="stat-number">{{ stats.overdue }}</span>
+            <span class="stat-label">Overdue</span>
+        </div>
+
+        <div class="stat stat-success">
+            <span class="stat-number">{{ stats.completed }}</span>
+            <span class="stat-label">Completed</span>
+        </div>
+
+        <div class="stat">
+            <span class="stat-number">{{ "%g"|format(stats.hours_left) }}</span>
+            <span class="stat-label">Hours Remaining</span>
+        </div>
+
     </section>
-    <section class="tasks completed">
-        <h2>Completed Tasks</h2>
 
-        {% if completed_tasks %}
-        {% for task in completed_tasks %}
 
-        <div class="task-card">
-            <h3>{{ task.name }}</h3>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-area" role="status">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
 
-            <p><strong>Status:</strong> Completed</p>
-            <p><strong>Priority:</strong> {{ task.priority }}</p>
-            <p>
-                <strong>Due Date:</strong>
-                {{ task.due_date.strftime("%m/%d/%Y") }}
-            </p>
-            <p>
-                <strong>Estimated Time:</strong>
-                {{ task.completion_time }} hours
-            </p>
 
-            <form action="{{ url_for('delete_task', task_index=task.index) }}" method="POST">
-                <button type="submit" class="delete-button">
-                    Delete
+    <section class="card add-task">
+
+        <h2>Add New Task</h2>
+
+        <form action="{{ url_for('add_task') }}" method="POST" class="add-form">
+
+            <div class="field field-wide">
+                <label for="name">Task Name</label>
+                <input type="text" id="name" name="name"
+                       maxlength="{{ max_name_length }}"
+                       placeholder="Enter your task" required>
+            </div>
+
+            <div class="field">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" required>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM" selected>Medium</option>
+                    <option value="LOW">Low</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="important">Importance</label>
+                <select id="important" name="important" required>
+                    <option value="yes">Important</option>
+                    <option value="no">Not Important</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="due_date">Due Date</label>
+                <input type="date" id="due_date" name="due_date"
+                       value="{{ today }}" required>
+            </div>
+
+            <div class="field">
+                <label for="completion_time">Estimated Time (hours)</label>
+                <input type="number" id="completion_time"
+                       name="completion_time" min="0.1"
+                       max="1000" step="any"
+                       placeholder="Example: 1.5" required>
+            </div>
+
+            <div class="field field-submit">
+                <button type="submit">Add Task</button>
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <form method="GET" action="{{ url_for('home') }}" class="toolbar">
+
+        <input type="search" name="q" value="{{ search }}"
+               placeholder="Search tasks..." aria-label="Search tasks">
+
+        <select name="priority" aria-label="Filter by priority">
+            <option value="">All priorities</option>
+            <option value="HIGH" {% if priority_filter == "HIGH" %}selected{% endif %}>High</option>
+            <option value="MEDIUM" {% if priority_filter == "MEDIUM" %}selected{% endif %}>Medium</option>
+            <option value="LOW" {% if priority_filter == "LOW" %}selected{% endif %}>Low</option>
+        </select>
+
+        <select name="sort" aria-label="Sort tasks">
+            <option value="due" {% if sort_by == "due" %}selected{% endif %}>Sort: Due Date</option>
+            <option value="priority" {% if sort_by == "priority" %}selected{% endif %}>Sort: Priority</option>
+            <option value="time" {% if sort_by == "time" %}selected{% endif %}>Sort: Shortest First</option>
+        </select>
+
+        <button type="submit">Apply</button>
+
+        {% if filtering or sort_by != "due" %}
+        <a href="{{ url_for('home') }}" class="reset-link">Reset</a>
+        {% endif %}
+
+    </form>
+
+
+    <section class="matrix-section">
+
+        <div class="matrix-heading">
+            <h2>Eisenhower Matrix</h2>
+            <p>Focus on what matters most and manage your time effectively.</p>
+        </div>
+
+
+        <div class="matrix-grid">
+
+            <section class="card quadrant do-first">
+
+                <div class="quadrant-heading">
+                    <span class="quadrant-number">1</span>
+                    <div>
+                        <h2>Do First</h2>
+                        <p>Important and Urgent</p>
+                    </div>
+                </div>
+
+                <span class="count">{{ quadrants.do|length }}</span>
+
+                {% for task in quadrants.do %}
+                {{ task_card(task, "upcoming") }}
+                {% else %}
+                <p class="empty-message">No tasks in this quadrant.</p>
+                {% endfor %}
+
+            </section>
+
+
+            <section class="card quadrant schedule">
+
+                <div class="quadrant-heading">
+                    <span class="quadrant-number">2</span>
+                    <div>
+                        <h2>Schedule</h2>
+                        <p>Important but Not Urgent</p>
+                    </div>
+                </div>
+
+                <span class="count">{{ quadrants.schedule|length }}</span>
+
+                {% for task in quadrants.schedule %}
+                {{ task_card(task, "upcoming") }}
+                {% else %}
+                <p class="empty-message">No tasks in this quadrant.</p>
+                {% endfor %}
+
+            </section>
+
+
+            <section class="card quadrant delegate">
+
+                <div class="quadrant-heading">
+                    <span class="quadrant-number">3</span>
+                    <div>
+                        <h2>Delegate</h2>
+                        <p>Urgent but Not Important</p>
+                    </div>
+                </div>
+
+                <span class="count">{{ quadrants.delegate|length }}</span>
+
+                {% for task in quadrants.delegate %}
+                {{ task_card(task, "upcoming") }}
+                {% else %}
+                <p class="empty-message">No tasks in this quadrant.</p>
+                {% endfor %}
+
+            </section>
+
+
+            <section class="card quadrant eliminate">
+
+                <div class="quadrant-heading">
+                    <span class="quadrant-number">4</span>
+                    <div>
+                        <h2>Eliminate</h2>
+                        <p>Not Important and Not Urgent</p>
+                    </div>
+                </div>
+
+                <span class="count">{{ quadrants.eliminate|length }}</span>
+
+                {% for task in quadrants.eliminate %}
+                {{ task_card(task, "upcoming") }}
+                {% else %}
+                <p class="empty-message">No tasks in this quadrant.</p>
+                {% endfor %}
+
+            </section>
+
+        </div>
+
+    </section>
+
+
+    <section class="card tasks completed">
+
+        <div class="section-head">
+
+            <h2>Completed Tasks
+                <span class="count">{{ completed_tasks|length }}</span>
+            </h2>
+
+            {% if stats.completed %}
+            <form action="{{ url_for('clear_completed') }}" method="POST"
+                  onsubmit="return confirm('Delete all completed tasks?');">
+                <button type="submit" class="secondary-button">
+                    Clear Completed
                 </button>
             </form>
+            {% endif %}
+
         </div>
-        {% endfor %}
+
+        {% for task in completed_tasks %}
+        {{ task_card(task, "completed") }}
         {% else %}
         <p class="empty-message">No completed tasks yet.</p>
-        {% endif %}
+        {% endfor %}
+
     </section>
+
 </div>
+
+
+<script>
+
+    function toggleTheme() {
+
+        const currentTheme = document.documentElement.getAttribute("data-theme");
+
+        if (currentTheme === "dark") {
+            document.documentElement.removeAttribute("data-theme");
+            localStorage.setItem("theme", "light");
+        } else {
+            document.documentElement.setAttribute("data-theme", "dark");
+            localStorage.setItem("theme", "dark");
+        }
+
+        updateThemeButton();
+
+    }
+
+
+    function updateThemeButton() {
+
+        const currentTheme = document.documentElement.getAttribute("data-theme");
+
+        if (currentTheme === "dark") {
+            document.getElementById("themeIcon").textContent = "🌙";
+            document.getElementById("themeText").textContent = "Dark Mode";
+        } else {
+            document.getElementById("themeIcon").textContent = "☀️";
+            document.getElementById("themeText").textContent = "Light Mode";
+        }
+
+    }
+
+    updateThemeButton();
+
+</script>
+
 </body>
 </html>
