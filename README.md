@@ -5,11 +5,17 @@ BrainStorm is a task-management website designed to help students and other user
 -----Features-----
 
 Task Management: Add, edit, delete, and complete tasks.
+
 Automatic Organization: Organizes tasks based on priority and deadlines.
+
 Eisenhower Matrix: Sorts tasks based on importance and urgency.
+
 User Accounts: Create an account and log in to manage personal tasks.
+
 Dark and Light Mode: Switch between two appearance options.
+
 Task Tracking: Keep track of upcoming, overdue, and completed tasks.
+
 
 -----Getting Started-----
 
@@ -38,18 +44,31 @@ Open the local address displayed in the terminal, usually http://127.0.0.1:5000,
 -----Project Structure-----
 
 BrainStorm/
+
 │
+
 ├── static/
+
 │   └── style.css
+
 │
+
 ├── templates/
+
 │   ├── auth.html
+
 │   └── index.html
+
 │
+
 ├── app.py
+
 ├── project.py
+
 ├── tasks.db
+
 ├── tasks.json
+
 └── img.png
 
 app.py: Main Flask application that handles the website's functionality.
